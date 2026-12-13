@@ -1,0 +1,61 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.lbs;
+
+message Coordinate { // C: _Et__Lbs__Coordinate (lbs.pb-c.c)
+  optional double longitude = 1;
+  optional double latitude = 2;
+  optional double altitude = 3;
+}
+
+message DateTime { // C: _Et__Lbs__DateTime (lbs.pb-c.c)
+  optional uint32 year = 1;
+  optional uint32 month = 2;
+  optional uint32 day = 3;
+  optional uint32 hour = 4;
+  optional uint32 minute = 5;
+  optional uint32 second = 6;
+  optional uint32 millisecond = 7;
+}
+
+message Velocity { // C: _Et__Lbs__Velocity (lbs.pb-c.c)
+  optional double speed = 1;
+  optional double direction = 2;
+}
+
+message Location { // C: _Et__Lbs__Location (lbs.pb-c.c)
+  optional .et.lbs.Location_Type type = 1;
+  optional .et.lbs.Coordinate coordinate = 2;
+  optional string address = 3;
+  optional uint32 source = 4;
+}
+
+message Record { // C: _Et__Lbs__Record (lbs.pb-c.c)
+  optional .et.lbs.DateTime datetime = 1;
+  optional .et.lbs.Location location = 2;
+  optional .et.lbs.Velocity velocity = 3;
+}
+
+message Report { // C: _Et__Lbs__Report (lbs.pb-c.c)
+  repeated .et.lbs.Record records = 1;
+  optional uint32 uid = 2;
+}
+
+message SharePosition { // C: _Et__Lbs__SharePosition (lbs.pb-c.c)
+  optional bool realtime = 1;
+  optional bool start = 2;
+  optional .et.lbs.Record record = 3;
+  optional uint32 time = 4;
+  optional uint32 uid = 5;
+  optional uint64 gid = 6;
+}
+
+enum Location_Type {
+  ET__LBS__LOCATION__TYPE__WGS84 = 1;
+  ET__LBS__LOCATION__TYPE__GCJ02 = 2;
+  ET__LBS__LOCATION__TYPE__XA80 = 3;
+  ET__LBS__LOCATION__TYPE__BG54 = 4;
+  ET__LBS__LOCATION__TYPE__BD09 = 5;
+  _ET__LBS__LOCATION__TYPE_IS_INT_SIZE = 2147483647;
+}

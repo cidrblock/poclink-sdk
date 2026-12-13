@@ -1,0 +1,17 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.terminal;
+
+message TerminalStatusDetail { // C: _Et__Terminal__TerminalStatusDetail (terminal.pb-c.c)
+  optional uint32 uid = 1;
+  optional int32 battery = 2;
+  optional int32 signal = 3;
+  optional string imei = 4;
+  optional string iccid = 5;
+  optional string network = 6;
+  optional string operator_ = 7;
+  optional string current_version = 8;
+  optional string new_version = 9;
+  optional string sn = 10;
+}

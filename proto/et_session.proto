@@ -1,0 +1,11 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.session;
+import "et.proto";
+
+message Kick { // C: _Et__Session__Kick (etsession.pb-c.c)
+  optional int32 reason = 1;
+  optional string what = 2;
+  optional .et.UserBlackListItem blacklist = 3;
+}

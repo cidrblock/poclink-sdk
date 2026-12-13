@@ -1,0 +1,380 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et;
+
+message FuncSwitch { // C: _Et__FuncSwitch (etdata.pb-c.c)
+  optional uint32 func = 1;
+  optional bool func_switch = 2;
+}
+
+message SystemInfo { // C: _Et__SystemInfo (etdata.pb-c.c)
+  optional string os = 1;
+  optional string esn = 2;
+  optional string meid = 3;
+  optional string imei = 4;
+  optional string context = 5;
+  optional string serial_number = 6;
+}
+
+message MobileCardInfo { // C: _Et__MobileCardInfo (etdata.pb-c.c)
+  optional string operator_ = 1;
+  optional string imsi = 2;
+  optional string mobileno = 3;
+  optional string iccid = 4;
+}
+
+message IPV6 { // C: _Et__IPV6 (etdata.pb-c.c)
+  required uint32 addr1 = 1;
+  required uint32 addr2 = 2;
+  required uint32 addr3 = 3;
+  required uint32 addr4 = 4;
+}
+
+message Server { // C: _Et__Server (etdata.pb-c.c)
+  required uint32 ip = 1;
+  required uint32 port = 2;
+  optional .et.IPV6 ipv6 = 3;
+  optional string name = 4;
+  optional string domain = 5;
+}
+
+message AuthBlock { // C: _Et__AuthBlock (etdata.pb-c.c)
+  optional string account = 1;
+  optional string method = 2;
+  optional bytes pub = 3;
+  optional bytes pri = 4;
+  optional uint32 role = 5;
+  optional int32 type = 6;
+  optional uint32 protoc_ver = 7;
+}
+
+message UserBlackListItem { // C: _Et__UserBlackListItem (etdata.pb-c.c)
+  optional uint32 uid = 1;
+  optional uint32 expired = 2;
+  optional int32 reason = 3;
+  optional string msg = 4;
+  optional uint32 operator_ = 5;
+}
+
+message ClientInfo { // C: _Et__ClientInfo (etdata.pb-c.c)
+  optional string ctx = 1;
+  optional string product_id = 2;
+  optional string version = 3;
+  optional bool support_invite = 4;
+}
+
+message MobileCard { // C: _Et__MobileCard (etdata.pb-c.c)
+  optional string operator_ = 1;
+  optional string no = 2;
+  optional string imsi = 3;
+  optional string iccid = 4;
+}
+
+message DeviceInfo { // C: _Et__DeviceInfo (etdata.pb-c.c)
+  optional string os = 1;
+  optional string device_id = 2;
+  repeated .et.MobileCard cards = 3;
+  optional string device_model = 4;
+}
+
+message UserConfigure { // C: _Et__UserConfigure (etdata.pb-c.c)
+  optional uint64 default_group = 1;
+  optional uint32 location = 2;
+  optional uint32 location_period = 3;
+  repeated uint64 default_watchgroups = 4;
+  optional bool auto_answer = 5;
+  optional bool audio_enabled = 6;
+  optional bool allow_invite = 7;
+  optional bool allow_invited = 8;
+  optional bool allow_send_broadcast = 9;
+  optional bool allow_view_video = 10;
+  optional bool devinfo_enabled = 11;
+  optional uint32 location_model = 12;
+  optional uint32 video_up_model = 13;
+  optional uint32 ping_duration = 14;
+  optional uint32 ping_status = 15;
+  optional uint32 call_duration = 16;
+}
+
+message User { // C: _Et__User (etdata.pb-c.c)
+  optional uint32 uid = 1;
+  optional string account = 2;
+  optional string name = 3;
+  optional int32 role = 4;
+  optional bool online = 5;
+  optional string avatar = 6;
+  optional int32 sex = 7;
+  optional bool paid = 8;
+  optional bool audio_enabled = 9;
+  optional string email = 10;
+  optional string phone = 11;
+  optional .et.DeviceInfo device_info = 12;
+  optional .et.UserConfigure configure = 13;
+  optional bool blocked = 14;
+  optional bool disabled = 15;
+  optional uint32 department = 16;
+  optional uint32 org_parent_id = 17;
+  optional uint32 dispatch_did = 18;
+  optional uint32 terminal_type = 19;
+  optional string terminal_model = 20;
+  repeated .et.FuncSwitch func_switchs = 21;
+}
+
+message UserNotes { // C: _Et__UserNotes (etdata.pb-c.c)
+  optional uint32 uid = 1;
+  optional string notes = 2;
+}
+
+message UserPrivate { // C: _Et__UserPrivate (etdata.pb-c.c)
+  optional uint32 service_start = 1;
+  optional uint32 service_end = 2;
+  optional uint32 expire_time = 3;
+}
+
+message UserRelated { // C: _Et__UserRelated (etdata.pb-c.c)
+  optional string name = 1;
+  optional uint64 value_long = 2;
+  optional string value_string = 3;
+}
+
+message GroupOnlineInfo { // C: _Et__GroupOnlineInfo (etdata.pb-c.c)
+  optional uint32 member_count = 1;
+  optional uint32 member_ingroup = 2;
+}
+
+message GroupSession { // C: _Et__GroupSession (etdata.pb-c.c)
+  optional .et.GroupSession_SessionStatus status = 1;
+  optional uint32 begin_time = 2;
+  optional uint32 end_time = 3;
+  optional string msg = 4;
+  optional uint32 inviter = 5;
+  optional bool temp = 6;
+}
+
+message GroupLeader { // C: _Et__GroupLeader (etdata.pb-c.c)
+  optional uint32 uid = 1;
+}
+
+message Group { // C: _Et__Group (etdata.pb-c.c)
+  optional uint64 gid = 1;
+  optional string name = 2;
+  optional .et.Group_GroupType type = 3;
+  optional uint32 creator = 4;
+  optional uint32 priority = 5;
+  optional uint32 expired = 6;
+  optional uint32 max_members = 7;
+  optional .et.Group_GroupStatus status = 8;
+  optional .et.GroupOnlineInfo online = 9;
+  optional bool audio_enabled = 10;
+  optional uint32 audio_disabled_begin = 11;
+  optional uint32 audio_disabled_end = 12;
+  optional bool need_confirm = 13;
+  optional bool dnd_enabled = 14;
+  optional bool locking = 15;
+  optional uint32 creator_type = 16;
+  optional .et.GroupSession session = 17;
+  optional int32 max_speech_second = 18;
+  optional uint32 create_time = 19;
+  optional string desc = 20;
+  optional uint32 department = 21;
+  optional bool nameflag = 22;
+  optional bool is_large = 23;
+  optional uint32 group_leader = 24;
+  repeated .et.GroupLeader group_leaders = 25;
+  optional uint32 custom_attr = 26;
+  optional uint32 group_expire = 27;
+  optional string creator_name = 28;
+}
+
+message GroupRuntime { // C: _Et__GroupRuntime (etdata.pb-c.c)
+  optional .et.Group group = 1;
+  optional uint32 ip = 2;
+  optional uint32 port = 3;
+  optional .et.IPV6 ipv6 = 4;
+  optional uint32 wsport = 5;
+  optional string domain = 6;
+}
+
+message MemberSession { // C: _Et__MemberSession (etdata.pb-c.c)
+  optional int32 response = 1;
+  optional bool confirmed = 2;
+  optional bool deleted = 3;
+}
+
+message Member { // C: _Et__Member (etdata.pb-c.c)
+  optional .et.User user = 1;
+  optional bool ingroup = 2;
+  optional uint32 priority = 3;
+  optional string ingroup_name = 4;
+  optional bool dnd = 5;
+  optional .et.MemberSession ms = 6;
+  optional uint32 ingroup_time = 7;
+  optional bool report_local = 8;
+  optional bool is_master = 9;
+  optional int32 limit_speech_second = 10;
+  optional bool top = 11;
+}
+
+message GroupMembers { // C: _Et__GroupMembers (etdata.pb-c.c)
+  optional uint64 gid = 1;
+  repeated .et.Member members = 2;
+}
+
+message MemberUid { // C: _Et__MemberUid (etdata.pb-c.c)
+  optional uint32 uid = 1;
+  optional bool ingroup = 2;
+  optional bool online = 3;
+}
+
+message GroupMemberUids { // C: _Et__GroupMemberUids (etdata.pb-c.c)
+  optional uint64 gid = 1;
+  repeated .et.MemberUid members = 2;
+}
+
+message GroupInvition { // C: _Et__GroupInvition (etdata.pb-c.c)
+  optional uint64 invite_id = 1;
+  optional uint32 invite_time = 2;
+  optional string inviter_acc = 3;
+  optional string invitee_acc = 4;
+  optional uint64 gid = 5;
+  optional string msg = 6;
+  optional int32 response = 7;
+  optional .et.Group chatgroup = 8;
+  optional .et.User inviter = 9;
+  optional .et.User invitee = 10;
+  optional bool inviter_delete = 11;
+  optional bool invitee_delete = 12;
+  optional int32 invite_type = 13;
+  optional string asker_acc = 14;
+  optional string confirmer_acc = 15;
+  optional .et.User asker = 16;
+  optional .et.User confirmer = 17;
+  optional int32 accept = 18;
+  optional bool asker_delete = 19;
+  optional bool confirmer_delete = 20;
+  optional string token = 21;
+  optional uint64 operate_id = 22;
+  optional uint32 update_time = 23;
+  optional bool unread = 24;
+}
+
+message ContactInvition { // C: _Et__ContactInvition (etdata.pb-c.c)
+  optional uint64 invite_id = 1;
+  optional uint32 invite_time = 2;
+  optional string inviter_acc = 3;
+  optional string invitee_acc = 4;
+  optional string msg = 5;
+  optional int32 response = 6;
+  optional .et.User inviter = 7;
+  optional .et.User invitee = 8;
+  optional bool unread = 9;
+}
+
+message GroupTransfer { // C: _Et__GroupTransfer (etdata.pb-c.c)
+  optional uint64 invite_id = 1;
+  optional string transfer_acc = 2;
+  optional string transfee_acc = 3;
+  optional uint32 time = 4;
+  optional .et.User transfer = 5;
+  optional .et.User transfee = 6;
+  optional int32 deleted = 7;
+  optional int32 unread = 8;
+  optional uint32 update_time = 9;
+  optional .et.Group chatgroup = 10;
+}
+
+message IngroupInfo { // C: _Et__IngroupInfo (etdata.pb-c.c)
+  optional uint32 uid = 1;
+  optional string name = 2;
+}
+
+message UserConfigureToc { // C: _Et__UserConfigureToc (etdata.pb-c.c)
+  optional uint64 default_group = 1;
+  optional bool location = 2;
+  optional uint32 location_period = 3;
+  repeated uint64 default_watchgroups = 4;
+}
+
+message UserConfigureTob { // C: _Et__UserConfigureTob (etdata.pb-c.c)
+  optional uint64 default_group = 1;
+  optional uint32 location = 2;
+  optional uint32 location_period = 3;
+  repeated uint64 default_watchgroups = 4;
+  optional bool auto_answer = 5;
+  optional bool audio_enabled = 6;
+  optional bool allow_invite = 7;
+  optional bool allow_invited = 8;
+  optional bool allow_send_broadcast = 9;
+  optional bool allow_view_video = 10;
+  optional bool devinfo_enabled = 11;
+  optional uint32 location_model = 12;
+  optional uint32 video_up_model = 13;
+  optional uint32 ping_duration = 14;
+  optional uint32 ping_status = 15;
+}
+
+message MemberToc { // C: _Et__MemberToc (etdata.pb-c.c)
+  optional .et.User user = 1;
+  optional bool ingroup = 2;
+  optional uint32 priority = 3;
+  optional string ingroup_name = 4;
+  optional bool dnd = 5;
+  optional .et.MemberSession ms = 6;
+  optional uint32 ingroup_time = 7;
+  optional bool report_local = 8;
+  optional bool is_master = 9;
+}
+
+message MemberTob { // C: _Et__MemberTob (etdata.pb-c.c)
+  optional .et.User user = 1;
+  optional bool ingroup = 2;
+  optional uint32 priority = 3;
+  optional string ingroup_name = 4;
+  optional bool dnd = 5;
+  optional .et.MemberSession ms = 6;
+  optional int32 limit_speech_second = 7;
+  optional bool top = 8;
+}
+
+enum GroupSession_SessionStatus {
+  ET__GROUP_SESSION__SESSION_STATUS__IDLE = 0;
+  ET__GROUP_SESSION__SESSION_STATUS__CALLING = 1;
+  ET__GROUP_SESSION__SESSION_STATUS__CONNECTED = 2;
+  ET__GROUP_SESSION__SESSION_STATUS__DISCONNECTED = 3;
+  _ET__GROUP_SESSION__SESSION_STATUS_IS_INT_SIZE = 2147483647;
+}
+
+enum Group_GroupType {
+  ET__GROUP__GROUP_TYPE__STATIC = 1;
+  ET__GROUP__GROUP_TYPE__TEMP = 2;
+  ET__GROUP__GROUP_TYPE__CONTACT = 3;
+  ET__GROUP__GROUP_TYPE__CHECKIN = 4;
+  ET__GROUP__GROUP_TYPE__SESSION = 5;
+  ET__GROUP__GROUP_TYPE__SINGLE = 6;
+  _ET__GROUP__GROUP_TYPE_IS_INT_SIZE = 2147483647;
+}
+
+enum Group_GroupStatus {
+  ET__GROUP__GROUP_STATUS__NORMAL = 0;
+  ET__GROUP__GROUP_STATUS__OUT_OF_LIMIT = 1;
+  _ET__GROUP__GROUP_STATUS_IS_INT_SIZE = 2147483647;
+}
+
+enum ErrorCode {
+  ET__ERROR_CODE__SUCCESS = 0;
+  ET__ERROR_CODE__ERROR = -1;
+  ET__ERROR_CODE__AUTH = -2;
+  ET__ERROR_CODE__NORIGHT = -3;
+  ET__ERROR_CODE__UNEXIST = -4;
+  ET__ERROR_CODE__EXPIRED = -5;
+  ET__ERROR_CODE__LIMIT = -6;
+  ET__ERROR_CODE__EMPTY = -7;
+  ET__ERROR_CODE__DISABLED = -8;
+  ET__ERROR_CODE__DID_DISABLED = -9;
+  ET__ERROR_CODE__CHAT_DISABLED = -10;
+  ET__ERROR_CODE__NEED_CONFIRM = -11;
+  ET__ERROR_CODE__LIMIT_U_G = -12;
+  ET__ERROR_CODE__LIMIT_G_U = -13;
+  _ET__ERROR_CODE_IS_INT_SIZE = 2147483647;
+}

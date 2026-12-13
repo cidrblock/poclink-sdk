@@ -1,0 +1,32 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.net;
+
+message HeartBeat { // C: _Et__Net__HeartBeat (etnet.pb-c.c)
+  optional uint32 timestamp = 1;
+  optional uint32 seq = 2;
+  optional uint32 uid = 3;
+  optional uint64 gid = 4;
+}
+
+message Ping { // C: _Et__Net__Ping (etnet.pb-c.c)
+  optional uint32 timestamp = 1;
+  optional uint32 seq = 2;
+  optional uint32 uid = 3;
+  optional bool suspend = 4;
+  optional uint64 gid = 5;
+}
+
+message Pong { // C: _Et__Net__Pong (etnet.pb-c.c)
+  optional uint32 timestamp = 1;
+  optional uint32 seq = 2;
+  optional uint32 uid = 3;
+  optional bool suspend = 4;
+  optional uint64 gid = 5;
+  optional uint32 ts_res = 6;
+}
+
+message WebsocketSessionPack { // C: _Et__Net__WebsocketSessionPack (etnet.pb-c.c)
+  optional bytes msg = 1;
+}

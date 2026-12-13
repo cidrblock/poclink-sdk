@@ -1,0 +1,149 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.push;
+import "et.proto";
+
+message UserStatusChanged { // C: _Et__Push__UserStatusChanged (etpush.pb-c.c)
+  repeated uint32 onlines = 1;
+  repeated uint32 offlines = 2;
+  repeated uint32 blockeds = 3;
+}
+
+message UserChanged { // C: _Et__Push__UserChanged (etpush.pb-c.c)
+  repeated .et.User users = 1;
+}
+
+message GroupListChanged { // C: _Et__Push__GroupListChanged (etpush.pb-c.c)
+  repeated .et.Group update_groups = 1;
+  repeated uint64 rm_groups = 2;
+}
+
+message GroupChanged { // C: _Et__Push__GroupChanged (etpush.pb-c.c)
+  optional .et.Group group = 1;
+}
+
+message MemberChanged { // C: _Et__Push__MemberChanged (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  repeated .et.Member updated_members = 2;
+  repeated uint32 joined = 3;
+  repeated uint32 left = 4;
+  repeated uint32 rm = 5;
+  optional .et.GroupOnlineInfo online = 6;
+}
+
+message MemberIngroupInfoChanged { // C: _Et__Push__MemberIngroupInfoChanged (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  repeated .et.Member joined = 2;
+}
+
+message CurrentGroup { // C: _Et__Push__CurrentGroup (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  optional .et.GroupRuntime gruntime = 2;
+  optional uint32 reason = 3;
+}
+
+message ContactChanged { // C: _Et__Push__ContactChanged (etpush.pb-c.c)
+  repeated .et.User new_contacts = 1;
+  repeated uint32 removed = 2;
+}
+
+message Deliver { // C: _Et__Push__Deliver (etpush.pb-c.c)
+  optional uint32 sender = 1;
+  optional uint64 timestamp = 2;
+  optional string msg_name = 3;
+  optional bytes msg = 4;
+}
+
+message GroupInvitionChanged { // C: _Et__Push__GroupInvitionChanged (etpush.pb-c.c)
+  repeated .et.GroupInvition new_invitions = 1;
+  repeated .et.GroupInvition updated_invitions = 2;
+  repeated uint64 rm_invitions = 3;
+}
+
+message GroupInvitionChangedEx { // C: _Et__Push__GroupInvitionChangedEx (etpush.pb-c.c)
+  repeated .et.GroupInvition new_invitions = 1;
+  repeated .et.GroupInvition updated_invitions = 2;
+  repeated uint64 rm_invitions = 3;
+}
+
+message ContactInvitionChanged { // C: _Et__Push__ContactInvitionChanged (etpush.pb-c.c)
+  repeated .et.ContactInvition new_invitions = 1;
+  repeated .et.ContactInvition updated_invitions = 2;
+  repeated uint64 rm_invitions = 3;
+}
+
+message GroupTransferChanged { // C: _Et__Push__GroupTransferChanged (etpush.pb-c.c)
+  repeated .et.GroupTransfer new_invitions = 1;
+  repeated .et.GroupTransfer updated_invitions = 2;
+  repeated uint64 rm_invitions = 3;
+}
+
+message GroupTransfered { // C: _Et__Push__GroupTransfered (etpush.pb-c.c)
+  optional .et.Group group = 1;
+  optional uint32 transferor = 2;
+  optional uint32 acceptor = 3;
+  optional .et.GroupTransfer transfer = 4;
+}
+
+message QuitGroup { // C: _Et__Push__QuitGroup (etpush.pb-c.c)
+  repeated uint64 gids = 1;
+  repeated uint32 left_uids = 2;
+  optional bool by_self = 3;
+  optional uint32 operator_ = 4;
+  optional uint32 type = 5;
+}
+
+message ResponseSession { // C: _Et__Push__ResponseSession (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional bool accept = 3;
+  optional int32 reason = 4;
+}
+
+message RequestJoinSession { // C: _Et__Push__RequestJoinSession (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+}
+
+message StopSession { // C: _Et__Push__StopSession (etpush.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional int32 reason = 3;
+}
+
+message ListenGroupEx { // C: _Et__Push__ListenGroupEx (etpush.pb-c.c)
+  repeated .et.GroupRuntime gruntimes = 1;
+  repeated uint64 unlisten_gids = 2;
+}
+
+message UserConfigureChanged { // C: _Et__Push__UserConfigureChanged (etpush.pb-c.c)
+  optional int32 uid = 1;
+  optional .et.UserConfigure conf = 2;
+}
+
+message ListenGroup { // C: _Et__Push__ListenGroup (etpush.pb-c.c)
+  optional .et.GroupRuntime gruntime = 1;
+}
+
+message UnListenGroup { // C: _Et__Push__UnListenGroup (etpush.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message DeviceBind { // C: _Et__Push__DeviceBind (etpush.pb-c.c)
+  optional uint32 operate_type = 1;
+  optional string app_account = 2;
+  optional string dev_account = 3;
+}
+
+message DeviceChanged { // C: _Et__Push__DeviceChanged (etpush.pb-c.c)
+  optional uint32 dev_uid = 1;
+  repeated uint64 add_gids = 2;
+  repeated uint64 rm_gids = 3;
+}
+
+message UserRelatedChanged { // C: _Et__Push__UserRelatedChanged (etpush.pb-c.c)
+  optional uint32 uid = 1;
+  repeated .et.UserRelated new_ = 2;
+  repeated .et.UserRelated rm = 3;
+}

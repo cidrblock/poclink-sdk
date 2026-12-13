@@ -1,0 +1,32 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.disp;
+import "et.proto";
+
+message QueryServer { // C: _Et__Disp__QueryServer (etdisp.pb-c.c)
+  optional string version = 1;
+  optional string account = 2;
+  optional .et.SystemInfo system = 3;
+  optional .et.MobileCardInfo card = 4;
+  optional int32 account_model = 5;
+  optional .et.disp.QueryServer_Type type = 6;
+}
+
+message QueryServerAck { // C: _Et__Disp__QueryServerAck (etdisp.pb-c.c)
+  required int32 result = 1;
+  repeated .et.Server servers = 2;
+  optional int32 user_model = 3;
+  optional string what = 4;
+  optional string login_account = 5;
+}
+
+enum QueryServer_Type {
+  ET__DISP__QUERY_SERVER__TYPE__T_GD83 = 1;
+  ET__DISP__QUERY_SERVER__TYPE__T_MC8332 = 2;
+  ET__DISP__QUERY_SERVER__TYPE__T_BREW = 3;
+  ET__DISP__QUERY_SERVER__TYPE__T_ANDROID = 4;
+  ET__DISP__QUERY_SERVER__TYPE__T_LINUX_4G = 5;
+  ET__DISP__QUERY_SERVER__TYPE__T_IOS = 6;
+  _ET__DISP__QUERY_SERVER__TYPE_IS_INT_SIZE = 2147483647;
+}

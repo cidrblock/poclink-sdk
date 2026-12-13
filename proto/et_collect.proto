@@ -1,0 +1,194 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.collect;
+
+message Coordinate { // C: _Et__Collect__Coordinate (etcollect.pb-c.c)
+  optional double longitude = 1;
+  optional double latitude = 2;
+  optional double altitude = 3;
+}
+
+message DateTime { // C: _Et__Collect__DateTime (etcollect.pb-c.c)
+  optional uint32 year = 1;
+  optional uint32 month = 2;
+  optional uint32 day = 3;
+  optional uint32 hour = 4;
+  optional uint32 minute = 5;
+  optional uint32 second = 6;
+  optional uint32 millisecond = 7;
+}
+
+message User { // C: _Et__Collect__User (etcollect.pb-c.c)
+  optional string name = 1;
+  required uint32 uid = 2;
+  optional string account = 3;
+}
+
+message Server { // C: _Et__Collect__Server (etcollect.pb-c.c)
+  optional string addr = 1;
+  optional string context = 2;
+}
+
+message Terminal { // C: _Et__Collect__Terminal (etcollect.pb-c.c)
+  optional string pocversion = 1;
+  optional string iccid = 2;
+  optional .et.collect.Terminal_Type type = 3;
+  optional uint32 gpiotype = 4;
+  optional string hardwaresn = 5;
+  optional string platformversion = 6;
+  optional .et.collect.Terminal_APN apn = 7;
+}
+
+message NetWork { // C: _Et__Collect__NetWork (etcollect.pb-c.c)
+  optional .et.collect.NetWork_Model model = 1;
+  optional uint32 csq = 2;
+  optional string cellid = 3;
+  optional .et.collect.NetWork_SettingModel setting_model = 4;
+  optional string wifi_name = 5;
+  optional uint32 wifi_cur_ch = 6;
+  optional uint32 wifi_count = 7;
+  optional uint32 wifi_same_ch_count = 8;
+  optional uint32 wifi_freq = 9;
+  optional string operator_name = 10;
+}
+
+message NetDelay { // C: _Et__Collect__NetDelay (etcollect.pb-c.c)
+  optional uint32 udp_max = 1;
+  optional uint32 udp_min = 2;
+  optional uint32 udp_avg = 3;
+  optional uint32 udp_lost = 4;
+  optional uint32 tcp_max = 5;
+  optional uint32 tcp_min = 6;
+  optional uint32 tcp_avg = 7;
+}
+
+message GpsCnoInfo { // C: _Et__Collect__GpsCnoInfo (etcollect.pb-c.c)
+  optional uint32 cno_1 = 1;
+  optional uint32 cno_2 = 2;
+  optional uint32 cno_3 = 3;
+  optional uint32 cno_4 = 4;
+  optional uint32 num = 5;
+}
+
+message BaseInfo { // C: _Et__Collect__BaseInfo (etcollect.pb-c.c)
+  optional .et.collect.User user = 1;
+  optional .et.collect.Server server = 2;
+  optional .et.collect.Terminal terminal = 3;
+  optional .et.collect.NetDelay netdelay = 4;
+  optional .et.collect.GpsCnoInfo gpscnoinfo = 5;
+}
+
+message Disconnect { // C: _Et__Collect__Disconnect (etcollect.pb-c.c)
+  optional .et.collect.DateTime time = 1;
+  required uint32 reason = 2;
+}
+
+message Reconnect { // C: _Et__Collect__Reconnect (etcollect.pb-c.c)
+  optional .et.collect.DateTime time = 1;
+  required .et.collect.Reconnect_Step step = 2;
+  required uint32 retry = 3;
+  optional .et.collect.DateTime endtime = 4;
+  optional .et.collect.DateTime logintime = 5;
+  optional .et.collect.DateTime joingrouptime = 6;
+  optional .et.collect.NetWork net = 7;
+}
+
+message NetStat { // C: _Et__Collect__NetStat (etcollect.pb-c.c)
+  required uint32 uid = 1;
+  optional .et.collect.Disconnect discon = 2;
+  repeated .et.collect.Reconnect recon = 3;
+  optional .et.collect.Coordinate coordinate = 4;
+}
+
+message Speaker { // C: _Et__Collect__Speaker (etcollect.pb-c.c)
+  optional uint32 gid = 1;
+  optional .et.collect.DateTime reqmictime = 2;
+  optional .et.collect.DateTime reqmicacktime = 3;
+  optional .et.collect.DateTime reqmicovertime = 4;
+  optional .et.collect.DateTime sendfirstpacktime = 5;
+  optional .et.collect.DateTime releasemictime = 6;
+  optional uint32 reason = 7;
+  optional uint32 packs = 8;
+  optional uint32 encodedelay = 9;
+  optional uint32 senddelay = 10;
+  optional string session_id = 11;
+}
+
+message Listener { // C: _Et__Collect__Listener (etcollect.pb-c.c)
+  optional uint32 memid = 1;
+  optional uint32 gid = 2;
+  optional .et.collect.DateTime memgetmictime = 3;
+  optional .et.collect.DateTime recvfirstpackettime = 4;
+  optional .et.collect.DateTime memreleasemictime = 5;
+  optional uint32 reason = 6;
+  optional uint32 packs = 7;
+  optional uint32 lost = 8;
+  optional uint32 maxlost = 9;
+  optional uint32 maxshake = 10;
+  optional uint32 avgshake = 11;
+  optional uint32 fillcomfort = 12;
+  optional uint32 playedframe = 13;
+  optional uint32 restartreason = 14;
+  optional uint32 playedcomfort = 15;
+  optional string session_id = 16;
+}
+
+message SessionStat { // C: _Et__Collect__SessionStat (etcollect.pb-c.c)
+  required uint32 uid = 1;
+  repeated .et.collect.Listener listen = 2;
+  repeated .et.collect.Speaker speak = 3;
+  optional .et.collect.NetWork net = 4;
+  optional .et.collect.Coordinate coordinate = 5;
+}
+
+enum Terminal_Type {
+  ET__COLLECT__TERMINAL__TYPE__T_GD83 = 1;
+  ET__COLLECT__TERMINAL__TYPE__T_MC8332 = 2;
+  ET__COLLECT__TERMINAL__TYPE__T_BREW = 3;
+  ET__COLLECT__TERMINAL__TYPE__T_ANDROID = 4;
+  ET__COLLECT__TERMINAL__TYPE__T_LINUX_4G = 5;
+  _ET__COLLECT__TERMINAL__TYPE_IS_INT_SIZE = 2147483647;
+}
+
+enum Terminal_APN {
+  ET__COLLECT__TERMINAL__APN__APN_CTNET = 1;
+  ET__COLLECT__TERMINAL__APN__APN_RICHONG = 2;
+  ET__COLLECT__TERMINAL__APN__APN_RINGCHONG2 = 3;
+  ET__COLLECT__TERMINAL__APN__APN_HNYQ = 4;
+  ET__COLLECT__TERMINAL__APN__APN_ECHAT = 5;
+  ET__COLLECT__TERMINAL__APN__APN_CTWAP = 6;
+  _ET__COLLECT__TERMINAL__APN_IS_INT_SIZE = 2147483647;
+}
+
+enum NetWork_Model {
+  ET__COLLECT__NET_WORK__MODEL__AUTO = 1;
+  ET__COLLECT__NET_WORK__MODEL__G2 = 2;
+  ET__COLLECT__NET_WORK__MODEL__G3 = 3;
+  ET__COLLECT__NET_WORK__MODEL__G4 = 4;
+  ET__COLLECT__NET_WORK__MODEL__WIFI = 10;
+  _ET__COLLECT__NET_WORK__MODEL_IS_INT_SIZE = 2147483647;
+}
+
+enum NetWork_SettingModel {
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_AUTO = 0;
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_G2_3 = 1;
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_G2 = 2;
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_G3 = 3;
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_G4 = 4;
+  ET__COLLECT__NET_WORK__SETTING_MODEL__S_WIFI = 10;
+  _ET__COLLECT__NET_WORK__SETTING_MODEL_IS_INT_SIZE = 2147483647;
+}
+
+enum Reconnect_Step {
+  ET__COLLECT__RECONNECT__STEP__PPP_IDLE = 0;
+  ET__COLLECT__RECONNECT__STEP__PPP_CONNECTED = 1;
+  ET__COLLECT__RECONNECT__STEP__ADDRESSING = 2;
+  ET__COLLECT__RECONNECT__STEP__FOUND_SERVER = 3;
+  ET__COLLECT__RECONNECT__STEP__TCP_CONNECTED = 4;
+  ET__COLLECT__RECONNECT__STEP__LOGINING = 5;
+  ET__COLLECT__RECONNECT__STEP__LOGINED = 6;
+  ET__COLLECT__RECONNECT__STEP__JOINING = 7;
+  ET__COLLECT__RECONNECT__STEP__JOIN_GROUP = 8;
+  _ET__COLLECT__RECONNECT__STEP_IS_INT_SIZE = 2147483647;
+}

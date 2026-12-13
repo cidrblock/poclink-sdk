@@ -1,0 +1,81 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.aud;
+
+message SpeechInfo { // C: _Et__Aud__SpeechInfo (etaud.pb-c.c)
+  optional uint32 elapsed_ms = 1;
+  optional uint32 pkg_count = 2;
+  optional uint32 media_bytes = 3;
+}
+
+message Request { // C: _Et__Aud__Request (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint32 payload = 3;
+  optional uint32 type = 4;
+}
+
+message RequestAck { // C: _Et__Aud__RequestAck (etaud.pb-c.c)
+  optional int32 result = 1;
+  optional uint64 gid = 2;
+  optional uint64 sid = 3;
+}
+
+message Release { // C: _Et__Aud__Release (etaud.pb-c.c)
+  optional uint64 sid = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+}
+
+message ReleaseAck { // C: _Et__Aud__ReleaseAck (etaud.pb-c.c)
+  optional int32 result = 1;
+  optional uint64 gid = 2;
+  optional uint64 sid = 3;
+}
+
+message MemberGetMic { // C: _Et__Aud__MemberGetMic (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint64 sid = 3;
+  optional uint32 payload = 4;
+  optional uint32 type = 5;
+}
+
+message MemberLostMic { // C: _Et__Aud__MemberLostMic (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint64 sid = 3;
+  optional uint32 payload = 4;
+  optional .et.aud.SpeechInfo speech_info = 5;
+  optional uint32 type = 6;
+}
+
+message LostMic { // C: _Et__Aud__LostMic (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint64 sid = 2;
+  optional uint32 reason = 3;
+  optional .et.aud.SpeechInfo speech_info = 4;
+}
+
+message Listen { // C: _Et__Aud__Listen (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint32 expect_pt = 3;
+  repeated uint32 accept_pt = 4;
+}
+
+message ListenAck { // C: _Et__Aud__ListenAck (etaud.pb-c.c)
+  optional int32 result = 1;
+  optional uint64 gid = 2;
+}
+
+message UnListen { // C: _Et__Aud__UnListen (etaud.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+}
+
+message UnListenAck { // C: _Et__Aud__UnListenAck (etaud.pb-c.c)
+  optional int32 result = 1;
+  optional uint64 gid = 2;
+}

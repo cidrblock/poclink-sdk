@@ -1,0 +1,13 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.serv;
+
+message ExternalMsg { // C: _Et__Serv__ExternalMsg (etserv.pb-c.c)
+  optional string msg = 1;
+}
+
+message GroupMsg { // C: _Et__Serv__GroupMsg (etserv.pb-c.c)
+  optional uint64 gid = 1;
+  optional string msg = 2;
+}

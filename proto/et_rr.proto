@@ -1,0 +1,797 @@
+// Reconstructed from DWARF debug info in libbroad2c.so (protobuf-c structs).
+// Field ORDER is from the C struct layout; field NUMBERS are GUESSED (sequential) and UNVERIFIED.
+syntax = "proto2";
+package et.rr;
+import "et.proto";
+
+message Login { // C: _Et__Rr__Login (etrr.pb-c.c)
+  optional .et.AuthBlock auth = 1;
+  optional .et.ClientInfo client = 2;
+  optional .et.DeviceInfo device = 3;
+}
+
+message LoginAck { // C: _Et__Rr__LoginAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string what = 2;
+  optional .et.User self = 3;
+  optional .et.UserConfigure conf = 4;
+  optional .et.UserPrivate pri = 5;
+  optional .et.UserBlackListItem blacklist = 6;
+  optional string admin_account = 7;
+  repeated .et.UserRelated user_releateds = 8;
+}
+
+message Logout { // C: _Et__Rr__Logout (etrr.pb-c.c)
+
+}
+
+message LogoutAck { // C: _Et__Rr__LogoutAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message QueryGroup { // C: _Et__Rr__QueryGroup (etrr.pb-c.c)
+
+}
+
+message QueryGroupAck { // C: _Et__Rr__QueryGroupAck (etrr.pb-c.c)
+  repeated .et.Group groups = 1;
+}
+
+message QueryMembers { // C: _Et__Rr__QueryMembers (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 max_per_page = 2;
+  optional uint32 type = 3;
+}
+
+message QueryMembersAck { // C: _Et__Rr__QueryMembersAck (etrr.pb-c.c)
+  optional .et.GroupMembers members = 1;
+  optional uint32 total = 2;
+  optional uint32 page_num = 3;
+  optional uint32 page = 4;
+  optional uint32 type = 5;
+  optional .et.GroupMemberUids memberuids = 6;
+}
+
+message QueryMembersByUids { // C: _Et__Rr__QueryMembersByUids (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated uint32 uids = 2;
+}
+
+message QueryMembersByUidsAck { // C: _Et__Rr__QueryMembersByUidsAck (etrr.pb-c.c)
+  optional .et.GroupMembers members = 1;
+}
+
+message QueryUsers { // C: _Et__Rr__QueryUsers (etrr.pb-c.c)
+  repeated uint32 uids = 1;
+  optional bool only_online = 2;
+}
+
+message QueryUsersAck { // C: _Et__Rr__QueryUsersAck (etrr.pb-c.c)
+  repeated .et.User users = 1;
+}
+
+message QueryContacts { // C: _Et__Rr__QueryContacts (etrr.pb-c.c)
+
+}
+
+message QueryContactsAck { // C: _Et__Rr__QueryContactsAck (etrr.pb-c.c)
+  repeated .et.User users = 1;
+}
+
+message JoinGroup { // C: _Et__Rr__JoinGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional string token = 2;
+  optional uint32 expect_pt = 3;
+  repeated uint32 accept_pt = 4;
+  optional uint32 contact = 5;
+}
+
+message JoinGroupAck { // C: _Et__Rr__JoinGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional .et.GroupRuntime gruntime = 2;
+}
+
+message LeaveGroup { // C: _Et__Rr__LeaveGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message LeaveGroupAck { // C: _Et__Rr__LeaveGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message QuitGroup { // C: _Et__Rr__QuitGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated uint64 gids = 2;
+}
+
+message QuitGroupAck { // C: _Et__Rr__QuitGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint64 quit_gids = 2;
+  repeated uint64 error_gids = 3;
+}
+
+message WatchGroup { // C: _Et__Rr__WatchGroup (etrr.pb-c.c)
+  optional uint64 gids = 1;
+  optional uint32 expect_pt = 2;
+  repeated uint32 accept_pt = 3;
+}
+
+message WatchGroupAck { // C: _Et__Rr__WatchGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional .et.GroupRuntime gruntime = 2;
+}
+
+message UnwatchGroup { // C: _Et__Rr__UnwatchGroup (etrr.pb-c.c)
+  repeated uint64 gids = 1;
+}
+
+message UnwatchGroupAck { // C: _Et__Rr__UnwatchGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint64 gids = 2;
+}
+
+message CreateGroup { // C: _Et__Rr__CreateGroup (etrr.pb-c.c)
+  repeated string accounts = 1;
+  optional string name = 2;
+  optional string msg = 3;
+  optional int32 type = 4;
+  optional bool start_invite = 5;
+  optional bool temp = 6;
+  optional string desc = 7;
+  optional uint32 expire_time = 8;
+  optional uint32 custom_attr = 9;
+}
+
+message CreateGroupAck { // C: _Et__Rr__CreateGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string token = 2;
+  optional uint32 token_expired = 3;
+  optional .et.Group group = 4;
+  optional int32 reason = 5;
+}
+
+message InviteGroup { // C: _Et__Rr__InviteGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated string accounts = 2;
+  optional string msg = 3;
+}
+
+message InviteGroupAck { // C: _Et__Rr__InviteGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message ResponseGroupEx { // C: _Et__Rr__ResponseGroupEx (etrr.pb-c.c)
+  repeated uint64 invite_ids = 1;
+  optional bool accept = 2;
+  optional bool confirmed = 3;
+  optional bool unread = 4;
+}
+
+message ResponseGroup { // C: _Et__Rr__ResponseGroup (etrr.pb-c.c)
+  optional uint64 invite_id = 1;
+  optional bool accept = 2;
+  optional bool confirmed = 3;
+  optional bool unread = 4;
+}
+
+message ResponseGroupAck { // C: _Et__Rr__ResponseGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional bool unread = 2;
+}
+
+message ResponseGroupTransfer { // C: _Et__Rr__ResponseGroupTransfer (etrr.pb-c.c)
+  repeated uint64 invite_ids = 1;
+  optional bool unread = 2;
+}
+
+message ResponseGroupTransferAck { // C: _Et__Rr__ResponseGroupTransferAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional bool unread = 2;
+  repeated .et.GroupTransfer transfers = 3;
+}
+
+message DeleteGroupTransfer { // C: _Et__Rr__DeleteGroupTransfer (etrr.pb-c.c)
+  repeated uint64 invite_ids = 1;
+}
+
+message DeleteGroupTransferAck { // C: _Et__Rr__DeleteGroupTransferAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated .et.GroupTransfer transfers = 2;
+}
+
+message QueryGroupTransfer { // C: _Et__Rr__QueryGroupTransfer (etrr.pb-c.c)
+  optional uint32 after = 1;
+}
+
+message QueryGroupTransferAck { // C: _Et__Rr__QueryGroupTransferAck (etrr.pb-c.c)
+  repeated .et.GroupTransfer transfers = 1;
+}
+
+message RemoveMembers { // C: _Et__Rr__RemoveMembers (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated string accounts = 2;
+}
+
+message RemoveMembersAck { // C: _Et__Rr__RemoveMembersAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message UpdateToken { // C: _Et__Rr__UpdateToken (etrr.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message UpdateTokenAck { // C: _Et__Rr__UpdateTokenAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional string token = 3;
+  optional uint32 token_expired = 4;
+}
+
+message DestroyGroup { // C: _Et__Rr__DestroyGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated uint64 gids = 2;
+}
+
+message DestroyGroupAck { // C: _Et__Rr__DestroyGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint64 destroy_gids = 2;
+  repeated uint64 error_gids = 3;
+}
+
+message ChangeName { // C: _Et__Rr__ChangeName (etrr.pb-c.c)
+  optional string name = 1;
+}
+
+message ChangeNameAck { // C: _Et__Rr__ChangeNameAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string name = 2;
+}
+
+message ChangeEmail { // C: _Et__Rr__ChangeEmail (etrr.pb-c.c)
+  optional string email = 1;
+}
+
+message ChangeEmailAck { // C: _Et__Rr__ChangeEmailAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string email = 2;
+}
+
+message ChangePhone { // C: _Et__Rr__ChangePhone (etrr.pb-c.c)
+  optional string phone = 1;
+}
+
+message ChangePhoneAck { // C: _Et__Rr__ChangePhoneAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string phone = 2;
+}
+
+message SetAvatar { // C: _Et__Rr__SetAvatar (etrr.pb-c.c)
+  optional string avatar = 1;
+}
+
+message SetAvatarAck { // C: _Et__Rr__SetAvatarAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string avatar = 2;
+}
+
+message SetSex { // C: _Et__Rr__SetSex (etrr.pb-c.c)
+  optional int32 sex = 1;
+}
+
+message SetSexAck { // C: _Et__Rr__SetSexAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional int32 sex = 2;
+}
+
+message ChangePassword { // C: _Et__Rr__ChangePassword (etrr.pb-c.c)
+  optional string old_pwd_md5 = 1;
+  optional string new_pwd_md5 = 2;
+}
+
+message ChangePasswordAck { // C: _Et__Rr__ChangePasswordAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional string pwd_md5 = 2;
+}
+
+message InviteContacts { // C: _Et__Rr__InviteContacts (etrr.pb-c.c)
+  repeated string accounts = 1;
+  optional string msg = 2;
+}
+
+message InviteContactsAck { // C: _Et__Rr__InviteContactsAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message ResponseContact { // C: _Et__Rr__ResponseContact (etrr.pb-c.c)
+  optional uint64 invite_id = 1;
+  optional bool accept = 2;
+  optional bool unread = 3;
+}
+
+message ResponseContactAck { // C: _Et__Rr__ResponseContactAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional bool unread = 2;
+}
+
+message RemoveContacts { // C: _Et__Rr__RemoveContacts (etrr.pb-c.c)
+  repeated string accounts = 1;
+}
+
+message RemoveContactsAck { // C: _Et__Rr__RemoveContactsAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message SetUserNotes { // C: _Et__Rr__SetUserNotes (etrr.pb-c.c)
+  repeated .et.UserNotes notes = 1;
+}
+
+message SetUserNotesAck { // C: _Et__Rr__SetUserNotesAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint32 uids = 2;
+}
+
+message QueryUserNotes { // C: _Et__Rr__QueryUserNotes (etrr.pb-c.c)
+
+}
+
+message QueryUserNotesAck { // C: _Et__Rr__QueryUserNotesAck (etrr.pb-c.c)
+  repeated .et.UserNotes notes = 1;
+}
+
+message ChangeGroupName { // C: _Et__Rr__ChangeGroupName (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional string name = 2;
+}
+
+message ChangeGroupNameAck { // C: _Et__Rr__ChangeGroupNameAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message ChangeGroupDesc { // C: _Et__Rr__ChangeGroupDesc (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional string desc = 2;
+}
+
+message ChangeGroupDescAck { // C: _Et__Rr__ChangeGroupDescAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message TransferGroup { // C: _Et__Rr__TransferGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+}
+
+message TransferGroupAck { // C: _Et__Rr__TransferGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+}
+
+message Deliver { // C: _Et__Rr__Deliver (etrr.pb-c.c)
+  optional uint32 department_target = 1;
+  optional uint64 group_target = 2;
+  repeated uint32 user_target = 3;
+  optional uint64 timestamp = 4;
+  optional string msg_name = 5;
+  optional bytes msg = 6;
+  optional uint32 external_target = 7;
+}
+
+message DeliverAck { // C: _Et__Rr__DeliverAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint32 department_target = 2;
+  optional uint64 group_target = 3;
+  repeated uint32 user_target = 4;
+  optional uint64 timestamp = 5;
+  optional string msg_name = 6;
+  repeated uint32 delivered = 7;
+  optional uint32 external_target = 8;
+}
+
+message SearchAccount { // C: _Et__Rr__SearchAccount (etrr.pb-c.c)
+  optional string account = 1;
+}
+
+message SearchAccountAck { // C: _Et__Rr__SearchAccountAck (etrr.pb-c.c)
+  optional .et.User user = 1;
+}
+
+message QueryGroupInvition { // C: _Et__Rr__QueryGroupInvition (etrr.pb-c.c)
+  optional uint32 after = 1;
+}
+
+message QueryGroupInvitionAck { // C: _Et__Rr__QueryGroupInvitionAck (etrr.pb-c.c)
+  repeated .et.GroupInvition invitions = 1;
+}
+
+message QueryContactInvition { // C: _Et__Rr__QueryContactInvition (etrr.pb-c.c)
+  optional uint32 after = 1;
+}
+
+message QueryContactInvitionAck { // C: _Et__Rr__QueryContactInvitionAck (etrr.pb-c.c)
+  repeated .et.ContactInvition invitions = 1;
+}
+
+message DeleteGroupInvition { // C: _Et__Rr__DeleteGroupInvition (etrr.pb-c.c)
+  repeated uint64 invite_ids = 1;
+}
+
+message DeleteGroupInvitionAck { // C: _Et__Rr__DeleteGroupInvitionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message DeleteContactInvition { // C: _Et__Rr__DeleteContactInvition (etrr.pb-c.c)
+  repeated uint64 invite_ids = 1;
+}
+
+message DeleteContactInvitionAck { // C: _Et__Rr__DeleteContactInvitionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message SetSelfNameInGroup { // C: _Et__Rr__SetSelfNameInGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional string name = 2;
+}
+
+message SetSelfNameInGroupAck { // C: _Et__Rr__SetSelfNameInGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional string name = 3;
+}
+
+message SetConfirmJoinGroup { // C: _Et__Rr__SetConfirmJoinGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional bool need_confirm = 2;
+}
+
+message SetConfirmJoinGroupAck { // C: _Et__Rr__SetConfirmJoinGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional bool need_confirm = 3;
+}
+
+message Dnd { // C: _Et__Rr__Dnd (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional bool dnd = 2;
+}
+
+message DndAck { // C: _Et__Rr__DndAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional bool dnd = 3;
+}
+
+message SetLockingGroup { // C: _Et__Rr__SetLockingGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional bool locking = 2;
+}
+
+message SetLockingGroupAck { // C: _Et__Rr__SetLockingGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional bool locking = 3;
+}
+
+message QueryListenGroup { // C: _Et__Rr__QueryListenGroup (etrr.pb-c.c)
+
+}
+
+message QueryListenGroupAck { // C: _Et__Rr__QueryListenGroupAck (etrr.pb-c.c)
+  repeated .et.Group groups = 1;
+}
+
+message ListenGroup { // C: _Et__Rr__ListenGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint32 expect_pt = 3;
+  repeated uint32 accept_pt = 4;
+}
+
+message ListenGroupAck { // C: _Et__Rr__ListenGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional .et.GroupRuntime gruntime = 2;
+}
+
+message UnListenGroup { // C: _Et__Rr__UnListenGroup (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+}
+
+message UnListenGroupAck { // C: _Et__Rr__UnListenGroupAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message SetGroupMaxSpeechTime { // C: _Et__Rr__SetGroupMaxSpeechTime (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 duration = 2;
+}
+
+message SetGroupMaxSpeechTimeAck { // C: _Et__Rr__SetGroupMaxSpeechTimeAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 duration = 3;
+}
+
+message SetGroupPriority { // C: _Et__Rr__SetGroupPriority (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 priority = 2;
+}
+
+message SetGroupPriorityAck { // C: _Et__Rr__SetGroupPriorityAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 priority = 3;
+}
+
+message SetMemberPriority { // C: _Et__Rr__SetMemberPriority (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint32 priority = 3;
+}
+
+message SetMemberPriorityAck { // C: _Et__Rr__SetMemberPriorityAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+  optional uint32 priority = 4;
+}
+
+message SetMemberReportLocal { // C: _Et__Rr__SetMemberReportLocal (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional bool report_local = 3;
+}
+
+message SetMemberReportLocalAck { // C: _Et__Rr__SetMemberReportLocalAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+  optional bool report_local = 4;
+}
+
+message SetMemberIsMaster { // C: _Et__Rr__SetMemberIsMaster (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional bool is_master = 3;
+}
+
+message SetMemberIsMasterAck { // C: _Et__Rr__SetMemberIsMasterAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+  optional bool is_master = 4;
+}
+
+message DeleteSession { // C: _Et__Rr__DeleteSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message DeleteSessionAck { // C: _Et__Rr__DeleteSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message StartSession { // C: _Et__Rr__StartSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message StartSessionAck { // C: _Et__Rr__StartSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional int32 reason = 3;
+}
+
+message StopSession { // C: _Et__Rr__StopSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional int32 reason = 2;
+}
+
+message StopSessionAck { // C: _Et__Rr__StopSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+}
+
+message ResponseSession { // C: _Et__Rr__ResponseSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional bool accept = 2;
+  optional int32 reason = 3;
+}
+
+message ResponseSessionAck { // C: _Et__Rr__ResponseSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional bool accept = 3;
+  optional int32 reason = 4;
+}
+
+message ResponseJoinSession { // C: _Et__Rr__ResponseJoinSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional bool accept = 3;
+}
+
+message ResponseJoinSessionAck { // C: _Et__Rr__ResponseJoinSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional bool accept = 3;
+}
+
+message InviteSession { // C: _Et__Rr__InviteSession (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated string accounts = 2;
+  optional string msg = 3;
+}
+
+message InviteSessionAck { // C: _Et__Rr__InviteSessionAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+}
+
+message DisableUser { // C: _Et__Rr__DisableUser (etrr.pb-c.c)
+  optional uint32 uid = 1;
+  optional int32 reason = 2;
+  optional uint32 expired = 3;
+  optional string msg = 4;
+}
+
+message DisableUserAck { // C: _Et__Rr__DisableUserAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint32 uid = 2;
+}
+
+message EnableUser { // C: _Et__Rr__EnableUser (etrr.pb-c.c)
+  optional uint32 uid = 1;
+}
+
+message EnableUserAck { // C: _Et__Rr__EnableUserAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint32 uid = 2;
+}
+
+message UpdateUserPing { // C: _Et__Rr__UpdateUserPing (etrr.pb-c.c)
+  optional uint32 uid = 1;
+  optional uint32 ping_duration = 2;
+  optional uint32 ping_status = 3;
+}
+
+message UpdateUserPingAck { // C: _Et__Rr__UpdateUserPingAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint32 uid = 2;
+  optional uint32 ping_duration = 3;
+  optional uint32 ping_status = 4;
+}
+
+message UpdateIngroupName { // C: _Et__Rr__UpdateIngroupName (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated .et.IngroupInfo info = 2;
+}
+
+message UpdateIngroupNameAck { // C: _Et__Rr__UpdateIngroupNameAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  repeated .et.IngroupInfo info = 3;
+}
+
+message QuerySameGroups { // C: _Et__Rr__QuerySameGroups (etrr.pb-c.c)
+  repeated uint32 uids = 1;
+}
+
+message QuerySameGroupsAck { // C: _Et__Rr__QuerySameGroupsAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint64 gids = 2;
+}
+
+message QueryUserGroups { // C: _Et__Rr__QueryUserGroups (etrr.pb-c.c)
+  optional uint32 uid = 1;
+}
+
+message QueryUserGroupsAck { // C: _Et__Rr__QueryUserGroupsAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint64 gids = 2;
+  repeated .et.Group groups = 3;
+  optional uint32 request_uid = 4;
+}
+
+message QueryEnterpriseGroup { // C: _Et__Rr__QueryEnterpriseGroup (etrr.pb-c.c)
+  optional .et.rr.QueryEnterpriseGroup_Range range = 1;
+  optional uint32 did = 2;
+}
+
+message EnterpriseGroup { // C: _Et__Rr__EnterpriseGroup (etrr.pb-c.c)
+  optional .et.Group group = 1;
+  repeated .et.Member members = 2;
+}
+
+message QueryEnterpriseGroupAck { // C: _Et__Rr__QueryEnterpriseGroupAck (etrr.pb-c.c)
+  optional int32 result = 1;
+  repeated .et.rr.EnterpriseGroup egroups = 2;
+}
+
+message UpdateUserConfigure { // C: _Et__Rr__UpdateUserConfigure (etrr.pb-c.c)
+  optional uint32 uid = 1;
+  optional .et.UserConfigure configure = 2;
+}
+
+message UpdateUserConfigureAck { // C: _Et__Rr__UpdateUserConfigureAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint32 uid = 2;
+  optional .et.UserConfigure configure = 3;
+}
+
+message SetMemberMaxSpeechTime { // C: _Et__Rr__SetMemberMaxSpeechTime (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 uid = 2;
+  optional uint32 duration = 3;
+}
+
+message SetMemberMaxSpeechTimeAck { // C: _Et__Rr__SetMemberMaxSpeechTimeAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 uid = 3;
+  optional uint32 duration = 4;
+}
+
+message UpdateUserChatEnabled { // C: _Et__Rr__UpdateUserChatEnabled (etrr.pb-c.c)
+  repeated uint32 uids = 1;
+  optional bool enabled = 2;
+}
+
+message UpdateUserChatEnabledAck { // C: _Et__Rr__UpdateUserChatEnabledAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  repeated uint32 uids = 2;
+  optional bool enabled = 3;
+}
+
+message UpdateMemberTop { // C: _Et__Rr__UpdateMemberTop (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  repeated uint32 uids = 2;
+  optional bool top = 3;
+}
+
+message UpdateMemberTopAck { // C: _Et__Rr__UpdateMemberTopAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  repeated uint32 uids = 3;
+  optional bool top = 4;
+}
+
+message QueryGroupCollectInfo { // C: _Et__Rr__QueryGroupCollectInfo (etrr.pb-c.c)
+  optional uint64 gid = 1;
+}
+
+message QueryGroupCollectInfoAck { // C: _Et__Rr__QueryGroupCollectInfoAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional uint64 gid = 2;
+  optional uint32 total = 3;
+  optional uint32 online_count = 4;
+  optional uint32 ingroup_count = 5;
+}
+
+message QueryUserStatus { // C: _Et__Rr__QueryUserStatus (etrr.pb-c.c)
+  optional uint32 uid = 1;
+}
+
+message QueryUserStatusAck { // C: _Et__Rr__QueryUserStatusAck (etrr.pb-c.c)
+  optional .et.ErrorCode result = 1;
+  optional .et.User user = 2;
+  optional uint64 current_gid = 3;
+}
+
+message QueryDeviceMembers { // C: _Et__Rr__QueryDeviceMembers (etrr.pb-c.c)
+  optional uint64 gid = 1;
+  optional uint32 device_uid = 2;
+}
+
+message QueryDeviceMembersAck { // C: _Et__Rr__QueryDeviceMembersAck (etrr.pb-c.c)
+  optional .et.GroupMembers members = 1;
+  optional uint32 device_uid = 2;
+}
+
+enum QueryEnterpriseGroup_Range {
+  ET__RR__QUERY_ENTERPRISE_GROUP__RANGE__ROOT = 0;
+  ET__RR__QUERY_ENTERPRISE_GROUP__RANGE__SUB = 1;
+  _ET__RR__QUERY_ENTERPRISE_GROUP__RANGE_IS_INT_SIZE = 2147483647;
+}

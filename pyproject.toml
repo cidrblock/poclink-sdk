@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poclink"
+version = "0.1.0"
+description = "Unofficial Python SDK for the POClink (com.poclink.radio 4.06.100) REST API, reverse-engineered for personal use"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+voice = ["protobuf>=4"]
+test = ["pytest", "responses"]
+
+[project.scripts]
+poclink = "poclink.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["poclink*"]
