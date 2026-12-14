@@ -314,6 +314,11 @@ class MessagesAPI(_API):
         """sendTextMsgToGroup (form)."""
         return self.c.request("shareMsg", "/msg/sendTextMsgToGroup", form={"sendId": send_uid, "cgId": gid, "msg": msg})
 
+    def history(self, gid, size=20, cursor=None, newer=None, record_type=None, uid=None):
+        """Alias for records.history (querySoundRecord): group text + voice history. Kept because users look for
+        message history under messages; the data lives on the soundRecord host."""
+        return self.c.records.history(gid, size=size, cursor=cursor, newer=newer, record_type=record_type, uid=uid)
+
     def send_location(self, send_uid, gid, lon, lat, image_path, place_name="", addr=""):
         """sendLocationToGroup (multipart; img = map snapshot image)."""
         with open(image_path, "rb") as f:

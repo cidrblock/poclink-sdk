@@ -15,6 +15,7 @@ Unofficial Python SDK for the **POClink** push-to-talk app (`com.poclink.radio`,
 
 ## Contents
 
+* `CHANGELOG.md`: changes per commit, including the TX bitrate default change
 * `poclink/`: the SDK (`Client` for REST, `poclink.voice.VoiceSession` for live voice, `poclink.bots.BotLink` for bot-to-bot messaging) and a `poclink` CLI
 * `docs/BOTS.md`: the bot-to-bot protocol `poclink-json/1` (handshake + JSON envelopes over group text)
 * `docs/API.md`: hosts, auth flow and an endpoint reference (82 calls)
@@ -121,3 +122,7 @@ CLI: `poclink bot GID --offer --seconds 60`.
 ## License
 
 MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Bradley Thornton.
+
+TX bitrate: the SDK defaults to 12.2 kbit/s (was 7.4 kbit/s before `64c2a87`); pass `bitrate="7.4k"` to `wav_to_amr` / `talk_file`
+for the old value. History: `c.records.history(gid, ...)` or its alias `c.messages.history(gid, ...)`.
+Reconnects: `VoiceSession.connect()` reuses the last session server that worked (see [docs/VOICE.md](docs/VOICE.md)).

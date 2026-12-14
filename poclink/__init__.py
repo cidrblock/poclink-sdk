@@ -9,9 +9,9 @@ Quick start::
 """
 from .errors import PoclinkError, ApiError, AuthError, TokenExpired
 from . import bots
-from .bots import BotLink
+from .bots import BotLink, is_protocol_line
 from .client import Client, AGENT_HOST, UPGRADE_HOST, HTML_HOST, DISPATCHERS
 
-__all__ = ["Client", "BotLink", "bots", "PoclinkError", "ApiError", "AuthError", "TokenExpired",
+__all__ = ["Client", "BotLink", "bots", "is_protocol_line", "PoclinkError", "ApiError", "AuthError", "TokenExpired",
            "AGENT_HOST", "UPGRADE_HOST", "HTML_HOST", "DISPATCHERS"]
 __version__ = "0.1.0"

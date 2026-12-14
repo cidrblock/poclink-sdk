@@ -109,3 +109,17 @@ Start PCAPdroid first. Then in Android settings, **Force stop** POClink and **Cl
 * Radio (uid <radio-uid>) replied ~3.7 s later: 104 packets, 12316 bytes, 10.3 s. Decoded WAV 10.4 s, mean -28.6 dB, peak -8.3 dB. Whisper (base.en): "Yep, I can hear you just fine, although you're cut off at the very end, so you may need to extend your transmit window a little longer."
 * Cause of the cut-off: the clip ends on speech and Release was sent right after the last packet. Fix: talk()/talk_file() now append tail_ms=600 of NO_DATA silence frames (paced) before Release. Not yet re-tested live.
 * Also fixed: POCLINK_FFMPEG was read at import time; it is now read at call time.
+
+## Session server discovery and reconnects
+
+The TCP session server ("rr" server) is not a documented stable address. `VoiceSession.connect()` finds it in this order:
+
+1. `rr_server=` if you passed one.
+2. The last server that accepted a `login()` in an earlier session, cached in `~/.cache/poclink/rr_server.json`
+   (`server_cache=` to change the path, `server_cache=None` to disable). It is tried with a 3 s timeout and skipped if it refuses.
+3. The dispatcher (`et.disp.QueryServer` to `disp-us.poclink.com:9099` / `disp.poclink.com:9099`), `dispatcher_timeout=3` s per host.
+   In practice the dispatcher has accepted TCP and then closed the connection, so this step often fails.
+4. `FALLBACK_RR` (`18.209.208.116:11000`), the address seen in a capture on 2026-12-13. It may change without notice.
+
+The cache exists because a restart was reported to lose about 23 s of voice while both dispatchers timed out.
+Do not hard-code the fallback address in your own code; let `connect()` choose.

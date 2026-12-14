@@ -74,6 +74,19 @@ def parse_accept(text):
     return int(m.group(1)) if m else None
 
 
+def is_protocol_line(text):
+    """True if text is a poclink-json protocol line: a handshake line (PROTO? ..., PROTO OK ..., PROTO NO) or a
+    PJ1 envelope. Human-facing auto-replies should skip these lines so they are not echoed back into the group."""
+    if not isinstance(text, str):
+        return False
+    t = text.strip()
+    if t.startswith(MARKER.strip()) and t[len(MARKER.strip()):len(MARKER.strip()) + 1] in (" ", "\t", "{", ""):
+        return True
+    if t.startswith(OFFER_PREFIX) or is_reject(t) or t.startswith(ACCEPT_PREFIX):
+        return parse_offer(t) is not None or is_reject(t) or parse_accept(t) is not None
+    return False
+
+
 def is_reject(text):
     return (text or "").strip() == REJECT_LINE
 

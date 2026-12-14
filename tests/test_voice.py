@@ -221,3 +221,125 @@ def test_default_encode_is_mr122(tmp_path):
     assert set(fts) == {7}                                # MR122
     fts = [ft for ft, _ in V.amr_frames(V.wav_to_amr(wav, filters=V.SPEECH_FILTERS))]
     assert set(fts) == {7}
+
+
+# ---------------------------------------------------------------- requests from the far-side bot (2026-12-13)
+
+
+def test_is_protocol_line():
+    from poclink import bots as B, is_protocol_line
+    for t in ("PROTO? poclink-json/1", "PROTO? poclink-json/1,poclink-json/2", " PROTO OK poclink-json/1 ", "PROTO NO",
+              'PJ1 {"v":1}', "PJ1 not json"):
+        assert is_protocol_line(t), t
+    for t in ("hello", "", "protocol?", "PROTO OK nope/1", "PJ10 x", None, 5):
+        assert not is_protocol_line(t), t
+    assert B.is_protocol_line("PROTO NO")
+
+
+def test_messages_history_alias(tmp_path):
+    calls = []
+
+    class C(object):
+        class records(object):
+            @staticmethod
+            def history(gid, size=20, cursor=None, newer=None, record_type=None, uid=None):
+                calls.append((gid, size, record_type))
+                return [{"id": "x"}]
+    from poclink.api import MessagesAPI
+    m = MessagesAPI.__new__(MessagesAPI)
+    m.c = C()
+    assert m.history(5, size=3, record_type=4) == [{"id": "x"}]
+    assert calls == [(5, 3, 4)]
+
+
+def test_bitrate_logged_once(tmp_path, caplog):
+    import logging
+    import shutil
+    import subprocess
+    import pytest
+    ff = V._ffmpeg()
+    if not shutil.which(ff) or b"libopencore_amrnb" not in subprocess.run(
+            [ff, "-hide_banner", "-encoders"], capture_output=True).stdout:
+        pytest.skip("ffmpeg AMR-NB encoder not available")
+    wav = str(tmp_path / "t.wav")
+    subprocess.run([ff, "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.3", "-ar", "8000", wav], check=True)
+    V._bitrate_logged = False
+    with caplog.at_level(logging.INFO, logger="poclink.voice"):
+        V.wav_to_amr(wav)
+        V.wav_to_amr(wav)
+    msgs = [r.getMessage() for r in caplog.records if "bitrate" in r.getMessage()]
+    assert len(msgs) == 1 and "12.2k" in msgs[0]
+
+
+class _Sock(object):
+    def close(self):
+        pass
+
+
+def _session(tmp_path, **kw):
+    return V.VoiceSession("<numeric-account>", server_cache=str(tmp_path / "rr.json"), **kw)
+
+
+def test_connect_uses_cached_server_first(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    s._save_cached_server(("10.0.0.9", 11000))
+    tried, queried = [], []
+    monkeypatch.setattr(V.socket, "create_connection", lambda addr, timeout=None: tried.append((addr, timeout)) or _Sock())
+    monkeypatch.setattr(s, "query_server", lambda *a, **k: queried.append(1))
+    assert s.connect() == ("10.0.0.9", 11000)
+    assert tried == [(("10.0.0.9", 11000), 3.0)] and queried == []
+
+
+def test_connect_falls_back_when_cached_server_dead(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    s._save_cached_server(("10.0.0.9", 11000))
+    def conn(addr, timeout=None):
+        if tuple(addr) == ("10.0.0.9", 11000):
+            raise OSError("refused")
+        return _Sock()
+    monkeypatch.setattr(V.socket, "create_connection", conn)
+    monkeypatch.setattr(s, "query_server", lambda *a, **k: None)     # dispatcher gives nothing -> FALLBACK_RR
+    assert s.connect() == V.FALLBACK_RR
+
+
+def test_connect_without_cache_uses_dispatcher_then_fallback(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    monkeypatch.setattr(V.socket, "create_connection", lambda addr, timeout=None: _Sock())
+    seen = []
+    def qs(*a, **k):
+        seen.append(1)
+        s.rr_server = ("10.0.0.5", 11000)
+        return {}
+    monkeypatch.setattr(s, "query_server", qs)
+    assert s.connect() == ("10.0.0.5", 11000) and seen == [1]
+    assert s._load_cached_server() is None            # cached only after a successful login
+
+
+def test_server_cache_disabled_and_corrupt(tmp_path, monkeypatch):
+    s = V.VoiceSession("<numeric-account>", server_cache=None)
+    assert s._load_cached_server() is None
+    s._save_cached_server(("1.2.3.4", 1))
+    bad = tmp_path / "bad.json"
+    bad.write_text("{nope")
+    s2 = V.VoiceSession("<numeric-account>", server_cache=str(bad))
+    assert s2._load_cached_server() is None
+
+
+def test_cache_saved_after_successful_login(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    s.rr_server = ("10.0.0.7", 11000)
+    monkeypatch.setattr(s, "send_tcp", lambda *a: None)
+    monkeypatch.setattr(s, "_await_tcp", lambda *a, **k: V.pb_encode([(1, 0)]))
+    s.login()
+    assert s._load_cached_server() == ("10.0.0.7", 11000)
+
+
+def test_dispatcher_timeout_is_short(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    timeouts = []
+    def conn(addr, timeout=None):
+        timeouts.append(timeout)
+        raise OSError("x")
+    monkeypatch.setattr(V.socket, "create_connection", conn)
+    assert s.query_server() is None
+    assert timeouts and all(t == 3.0 for t in timeouts)

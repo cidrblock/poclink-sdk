@@ -35,6 +35,8 @@ Talk: UDP et.aud.Request{gid, uid, payload=101, type=0} -> RequestAck{result, gi
 Listen: MemberGetMic{gid, uid, sid, payload, name} -> media from SSRC=uid -> MemberLostMic
 """
 import hashlib
+import json
+import logging
 import os
 import random
 import select
@@ -47,8 +49,12 @@ import time
 
 DISPATCHERS = [("disp-us.poclink.com", 9099), ("disp.poclink.com", 9099)]
 FALLBACK_RR = ("18.209.208.116", 11000)     # seen in capture1 (2026-12-13)
+DEFAULT_SERVER_CACHE = os.path.expanduser("~/.cache/poclink/rr_server.json")
 CLIENT_VERSION = "4061006.0.2-20260623-b2c-release"
 PAYLOAD_AMR_NB = 101
+_log = logging.getLogger("poclink.voice")
+_bitrate_logged = False
+
 DEFAULT_BITRATE = "12.2k"   # AMR-NB MR122. The phone app sends 7.4k, but 12.2k was clearer for bot/STT listeners
 ACCEPT_PT = (105, 101)
 PT_CONTROL = 100
@@ -343,6 +349,11 @@ def wav_to_amr(wav_path, bitrate=DEFAULT_BITRATE, ffmpeg=None, filters=None):
     Default 12.2 kbit/s (MR122). The phone app sends 7.4 kbit/s (FT4); pass bitrate="7.4k" to match it.
     filters: optional ffmpeg -af chain (e.g. SPEECH_FILTERS) applied before the 8 kHz mono resample."""
     ffmpeg = ffmpeg or _ffmpeg()
+    global _bitrate_logged
+    if not _bitrate_logged:
+        _bitrate_logged = True
+        _log.info("AMR-NB TX encode bitrate %s (SDK default 12.2k since 64c2a87; the phone app uses 7.4k: "
+                  "pass bitrate='7.4k')", bitrate)
     with tempfile.NamedTemporaryFile(suffix=".amr", delete=False) as t:
         out = t.name
     try:
@@ -439,12 +450,15 @@ class VoiceSession(object):
         v.talk_file("hello.wav")                         # live TX: only with the owner's OK
     """
 
-    def __init__(self, account, rr_server=None, device_id=None, password="1", timeout=10.0, log=None):
+    def __init__(self, account, rr_server=None, device_id=None, password="1", timeout=10.0, log=None,
+                 server_cache=DEFAULT_SERVER_CACHE, dispatcher_timeout=3.0):
         self.account = str(account)
         self.rr_server = rr_server
         self.device_id = device_id or "%016x" % random.getrandbits(64)
         self.password = password
         self.timeout = timeout
+        self.server_cache = server_cache
+        self.dispatcher_timeout = dispatcher_timeout
         self.log = log or (lambda *a: None)
         self.tcp = None
         self.udp = None
@@ -467,12 +481,12 @@ class VoiceSession(object):
         return cls(client.account, **kw)
 
     # ---- dispatcher
-    def query_server(self, dispatchers=DISPATCHERS):
+    def query_server(self, dispatchers=DISPATCHERS, timeout=None):
         """et.disp.QueryServer over TCP to the dispatcher. Returns the ack dict, or None (then connect() uses
         FALLBACK_RR). UNVERIFIED: the request was never captured; the live dispatcher closes the connection on it."""
         for host, port in dispatchers:
             try:
-                s = socket.create_connection((host, port), timeout=self.timeout)
+                s = socket.create_connection((host, port), timeout=timeout or self.dispatcher_timeout)
             except OSError as e:
                 self.log("dispatcher %s:%d unreachable: %s" % (host, port, e))
                 continue
@@ -504,12 +518,61 @@ class VoiceSession(object):
                 raise VoiceError("connection closed")
             buf += chunk
 
+    # ---- session server cache (shortens reconnects: the dispatcher has been seen to hang ~20 s)
+    def _load_cached_server(self):
+        if not self.server_cache or not os.path.exists(self.server_cache):
+            return None
+        try:
+            with open(self.server_cache) as f:
+                d = json.load(f)
+            host, port = d["host"], int(d["port"])
+            return (str(host), port)
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
+    def _save_cached_server(self, addr):
+        if not self.server_cache:
+            return
+        try:
+            d = os.path.dirname(self.server_cache)
+            if d:
+                os.makedirs(d, exist_ok=True)
+            tmp = self.server_cache + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"host": addr[0], "port": int(addr[1]), "saved": int(time.time())}, f)
+            os.replace(tmp, self.server_cache)
+        except OSError as e:
+            self.log("could not save session server cache: %s" % e)
+
+    def _try_connect(self, addr, timeout):
+        try:
+            return socket.create_connection(tuple(addr), timeout=timeout)
+        except OSError as e:
+            self.log("session server %s:%s unreachable: %s" % (addr[0], addr[1], e))
+            return None
+
     def connect(self):
+        """Open the TCP session to the voice session server and return its (host, port).
+
+        Order: explicit rr_server; else the last server that worked (cached in server_cache, tried with a short
+        timeout); else the dispatcher (et.disp.QueryServer, dispatcher_timeout each); else FALLBACK_RR. Pass
+        server_cache=None to disable the cache. The address is not guaranteed stable, so a cached server that
+        refuses the connection is skipped and the normal discovery runs."""
+        if self.rr_server:
+            self.tcp = socket.create_connection(tuple(self.rr_server), timeout=self.timeout)
+            return self.rr_server
+        cached = self._load_cached_server()
+        if cached:
+            s = self._try_connect(cached, min(3.0, self.timeout))
+            if s is not None:
+                self.tcp, self.rr_server = s, cached
+                return self.rr_server
+        self.query_server()
         if not self.rr_server:
-            if not self.query_server():
-                self.rr_server = FALLBACK_RR
+            self.rr_server = FALLBACK_RR
         self.tcp = socket.create_connection(tuple(self.rr_server), timeout=self.timeout)
         return self.rr_server
+
 
     def send_tcp(self, name, body=b""):
         self.tcp.sendall(encode_frame(name, body))
@@ -552,6 +615,8 @@ class VoiceSession(object):
         if ack["result"] != 0:
             raise VoiceError("login failed: %r" % ack)
         self.uid = ack["uid"]
+        if self.rr_server:
+            self._save_cached_server(self.rr_server)
         return ack
 
     def query_groups(self):

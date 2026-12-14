@@ -92,3 +92,25 @@ for env in link.messages(poll_interval=2):     # handshake replies are automatic
 ```
 
 CLI: `poclink bot GID --offer --seconds 60` prints every envelope received.
+
+## Filtering protocol lines (human-facing bots)
+
+On a shared group every member sees the handshake and envelope lines. A bot that auto-replies to humans (for example a
+voice or text assistant) must **not** answer or repeat `PROTO?`, `PROTO OK`, `PROTO NO` or `PJ1 ...` lines, or it will echo protocol
+traffic back into the group. Use `poclink.is_protocol_line`:
+
+```python
+from poclink import is_protocol_line
+if is_protocol_line(text):
+    return            # protocol traffic: do not reply to it as if a person wrote it
+```
+
+It returns true for the three handshake forms (after stripping surrounding whitespace) and for anything starting with
+`PJ1` followed by a space, so malformed envelopes are filtered too. It returns false for ordinary chat.
+
+## Text length
+
+The server's maximum group text length is **not known**. About 230 characters has been confirmed to arrive intact by a
+far-side bot; longer lengths have not been tested. The SDK chunks envelopes longer than 400 characters
+(`BotLink(chunk_len=400)`), which assumes 400 is safe. If you find that the server rejects or truncates long lines, lower
+`chunk_len`. Chunks are reassembled by the receiver, so a smaller value only costs extra messages.
