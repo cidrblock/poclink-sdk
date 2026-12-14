@@ -102,3 +102,34 @@ def test_amr_frames():
     data = bytes([0x34]) + b"\x00" * 26 + bytes([0x44]) + b"\x00" * 5 + bytes([0x7c])
     assert [ft for ft, _ in voice.amr_frames(data)] == [6, 8, 15]
     assert len(voice.rtp_pack(101, 1, 160, 7, b"")) == 12
+
+
+# ---------------------------------------------------------------- maintainer additions
+
+
+def test_from_env_names_missing_variables(monkeypatch):
+    from poclink import AuthError
+    monkeypatch.delenv("POCLINK_USER", raising=False)
+    monkeypatch.setenv("POCLINK_PASS", "x")
+    with pytest.raises(AuthError) as e:
+        Client.from_env()
+    assert "POCLINK_USER" in str(e.value) and "POCLINK_PASS" not in str(e.value).split("(s):")[1].split(".")[0]
+    assert "e-mail" in str(e.value)
+
+
+@responses.activate
+def test_every_request_has_connect_and_read_timeouts(tmp_path):
+    seen = []
+    import requests
+    orig = requests.Session.send
+    def spy(self, req, **kw):
+        seen.append(kw.get("timeout"))
+        return orig(self, req, **kw)
+    requests.Session.send = spy
+    try:
+        _hosts(); _login()
+        c = Client("u@example.com", "secret", token_cache=str(tmp_path / "s.json"), timeout=15, connect_timeout=4)
+        c.login()
+    finally:
+        requests.Session.send = orig
+    assert seen and all(t == (4, 15) for t in seen)

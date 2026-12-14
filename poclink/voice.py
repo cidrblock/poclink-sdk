@@ -49,6 +49,7 @@ DISPATCHERS = [("disp-us.poclink.com", 9099), ("disp.poclink.com", 9099)]
 FALLBACK_RR = ("18.209.208.116", 11000)     # seen in capture1 (2026-12-13)
 CLIENT_VERSION = "4061006.0.2-20260623-b2c-release"
 PAYLOAD_AMR_NB = 101
+DEFAULT_BITRATE = "12.2k"   # AMR-NB MR122. The phone app sends 7.4k, but 12.2k was clearer for bot/STT listeners
 ACCEPT_PT = (105, 101)
 PT_CONTROL = 100
 FRAMES_PER_PACKET = 5
@@ -259,6 +260,25 @@ def parse_query_server_ack(body):
     return {"result": _signed32(_one(d, 1, 0)), "servers": servers, "what": _s(d, 4), "login_account": _s(d, 5)}
 
 
+def parse_group_list(body):
+    """et.rr.QueryGroupAck -> [{"gid", "name", "creator"}, ...]: the groups the logged-in account belongs to."""
+    out = []
+    for g in pb_decode(body).get(1, []):
+        gd = pb_decode(g)
+        out.append({"gid": _one(gd, 1), "name": _s(gd, 2), "creator": _one(gd, 4)})
+    return out
+
+
+def parse_invitations(body):
+    """et.rr.QueryGroupInvitionAck -> [{"invite_id", "time", "inviter", "invitee", "gid", "msg", "response"}, ...]."""
+    out = []
+    for i in pb_decode(body).get(1, []):
+        d = pb_decode(i)
+        out.append({"invite_id": _one(d, 1), "time": _one(d, 2), "inviter": _s(d, 3), "invitee": _s(d, 4),
+                    "gid": _one(d, 5), "msg": _s(d, 6), "response": _signed32(_one(d, 7, 0))})
+    return out
+
+
 def parse_mic(body, lost=False):
     """MemberGetMic {1 gid, 3 uid, 4 sid, 5 payload, 7 name} (observed numbering differs from struct order:
     sid/payload shifted); MemberLostMic {1 gid, 2 uid, 3 sid, 4 payload, 5 speech_info, 7 name}."""
@@ -318,14 +338,15 @@ def _ffmpeg():
 # needs the libopencore_amrnb encoder for TX (static builds have it)
 
 
-def wav_to_amr(wav_path, bitrate="7.4k", ffmpeg=None):
+def wav_to_amr(wav_path, bitrate=DEFAULT_BITRATE, ffmpeg=None, filters=None):
     """Encode any audio file to AMR-NB storage bytes (no magic). Needs ffmpeg with libopencore_amrnb encoder.
-    The app sends 7.4 kbit/s (FT4) frames."""
+    Default 12.2 kbit/s (MR122). The phone app sends 7.4 kbit/s (FT4); pass bitrate="7.4k" to match it.
+    filters: optional ffmpeg -af chain (e.g. SPEECH_FILTERS) applied before the 8 kHz mono resample."""
     ffmpeg = ffmpeg or _ffmpeg()
     with tempfile.NamedTemporaryFile(suffix=".amr", delete=False) as t:
         out = t.name
     try:
-        r = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", wav_path, "-ar", "8000", "-ac", "1",
+        r = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", wav_path] + (["-af", filters] if filters else []) + ["-ar", "8000", "-ac", "1",
                             "-c:a", "libopencore_amrnb", "-b:a", bitrate, "-dtx", "0", out], capture_output=True)
         if r.returncode:
             raise RuntimeError("ffmpeg AMR encode failed: %s" % r.stderr.decode()[-300:])
@@ -348,6 +369,28 @@ def amr_to_wav(amr_bytes, wav_path, ffmpeg=None):
         raise RuntimeError("ffmpeg AMR decode failed: %s" % r.stderr.decode()[-300:])
     finally:
         os.unlink(t.name)
+
+
+SPEECH_FILTERS = "highpass=f=120,lowpass=f=3300,dynaudnorm=f=150:g=7,volume=-3dB"
+
+
+def speak_to_amr(text, piper_model, length_scale=1.4, sentence_silence=0.4, bitrate=DEFAULT_BITRATE,
+                 ffmpeg=None, filters=SPEECH_FILTERS):
+    """Text -> AMR-NB bytes for VoiceSession.talk(), tuned to stay intelligible over the 8 kHz AMR channel
+    (including to speech-to-text listeners): slow Piper speech (length_scale > 1 is slower), pauses between
+    sentences, band-limit and level normalisation, 12.2 kbit/s. Needs the piper-tts package, a Piper .onnx voice
+    model (e.g. en_US-amy-medium) and an ffmpeg with the libopencore_amrnb encoder."""
+    import sys
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as t:
+        wav = t.name
+    try:
+        subprocess.run([sys.executable, "-m", "piper", "-m", piper_model, "-f", wav, "--length-scale", str(length_scale),
+                        "--sentence-silence", str(sentence_silence)], input=text.encode("utf-8"), check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return wav_to_amr(wav, bitrate=bitrate, ffmpeg=ffmpeg, filters=filters)
+    finally:
+        os.unlink(wav)
+
 
 
 def media_packets(amr_bytes, ssrc, seq0=None, ts0=None):
@@ -511,6 +554,17 @@ class VoiceSession(object):
         self.uid = ack["uid"]
         return ack
 
+    def query_groups(self):
+        """Groups this account belongs to (native et.rr.QueryGroup; REST has no 'list my groups'). Call after login().
+        Returns [{"gid", "name", "creator"}, ...]."""
+        self.send_tcp("et.rr.QueryGroup", b"")
+        return parse_group_list(self._await_tcp("et.rr.QueryGroupAck"))
+
+    def query_invitations(self):
+        """Pending group invitations (native et.rr.QueryGroupInvition). Call after login()."""
+        self.send_tcp("et.rr.QueryGroupInvition", b"")
+        return parse_invitations(self._await_tcp("et.rr.QueryGroupInvitionAck"))
+
     def join_group(self, gid):
         self.send_tcp("et.rr.JoinGroup", msg_join_group(int(gid)))
         ack = parse_join_group_ack(self._await_tcp("et.rr.JoinGroupAck"))
@@ -559,10 +613,13 @@ class VoiceSession(object):
             data, addr = self.udp.recvfrom(4096)
         except socket.timeout:
             return None
-        p = rtp_unpack(data)
-        if p["pt"] == PT_CONTROL:
-            r = decode_frame(p["payload"])
-            return ("ctl", r[0], r[1]) if r else None
+        try:
+            p = rtp_unpack(data)
+            if p["pt"] == PT_CONTROL:
+                r = decode_frame(p["payload"])
+                return ("ctl", r[0], r[1]) if r else None
+        except (ValueError, FrameError):
+            return None          # junk / corrupt datagram: ignore
         return ("media", p)
 
     def _keepalive(self, speaking_other):
@@ -576,8 +633,10 @@ class VoiceSession(object):
             self._hb_seq += 1
             self._last_hb = now
 
-    def listen(self, duration=None, out_dir=".", stop=None):
-        """Receive transmissions; yields one dict per finished speech with the decoded WAV path."""
+    def listen(self, duration=None, out_dir=".", stop=None, decode=True):
+        """Receive transmissions; yields one dict per finished speech (MemberLostMic fields + "amr" bytes,
+        + "t_lost" = time.time() when the end-of-speech notice arrived, + "wav" path when decode=True).
+        decode=False skips the WAV conversion (use for low-latency pipelines that decode in memory)."""
         end = time.time() + duration if duration else None
         cur = {}
         talkers = {}
@@ -597,11 +656,13 @@ class VoiceSession(object):
                 self._last_hb = 0
             elif ev[1] == "et.aud.MemberLostMic":
                 m = parse_mic(ev[2], lost=True)
+                m["t_lost"] = time.time()
                 talkers.pop(m["uid"], None)
                 amr = reassemble(cur.pop(m["uid"], []))
                 if amr and m["uid"] != self.uid:
                     m["amr"] = amr
-                    m["wav"] = amr_to_wav(amr, os.path.join(out_dir, "rx-%s-%s.wav" % (m["uid"], m["sid"])))
+                    if decode:
+                        m["wav"] = amr_to_wav(amr, os.path.join(out_dir, "rx-%s-%s.wav" % (m["uid"], m["sid"])))
                 yield m
             else:
                 self.events.append(("udp", ev[1], ev[2]))
@@ -612,6 +673,7 @@ class VoiceSession(object):
         tail_ms: silence (AMR NO_DATA frames, 0x7c) appended and paced before Release. The app itself keeps
         sending DTX frames briefly after speech; releasing right after the last speech packet cut off the end
         of the clip on the radio (live test 2026-12-13). tail_ms=0 restores the old behaviour."""
+        timing = {"t_request": time.time()}
         self.send_udp_control("et.aud.Request", msg_aud_request(self.gid, self.uid))
         sid = None
         end = time.time() + self.timeout
@@ -622,6 +684,7 @@ class VoiceSession(object):
                 if ack["result"] != 0:
                     raise VoiceError("floor denied: %r" % ack)
                 sid = ack["sid"]
+                timing["t_granted"] = time.time()
         if sid is None:
             raise VoiceError("no RequestAck")
         if tail_ms:
@@ -637,6 +700,8 @@ class VoiceSession(object):
                     if delay > 0:
                         time.sleep(delay)
                 self.udp.sendto(pkt, tuple(self.media))
+                if n == 0:
+                    timing["t_first_packet"] = time.time()
                 n += 1
         finally:
             self.send_udp_control("et.aud.Release", msg_aud_release(sid, self.gid, self.uid))
@@ -646,9 +711,10 @@ class VoiceSession(object):
             ev = self._udp_recv(0.2)
             if ev and ev[0] == "ctl" and ev[1] == "et.aud.ReleaseAck":
                 rel = parse_aud_ack(ev[2])
-        return {"sid": sid, "packets": n, "release": rel}
+        timing["t_end"] = time.time()
+        return {"sid": sid, "packets": n, "release": rel, "timing": timing}
 
-    def talk_file(self, path, bitrate="7.4k", tail_ms=600):
+    def talk_file(self, path, bitrate=DEFAULT_BITRATE, tail_ms=600):
         return self.talk(wav_to_amr(path, bitrate), tail_ms=tail_ms)
 
     def close(self):

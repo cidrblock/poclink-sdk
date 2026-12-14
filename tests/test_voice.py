@@ -124,7 +124,7 @@ def test_wav_to_amr_encoder(tmp_path):
         pytest.skip("ffmpeg AMR-NB encoder not available")
     wav = str(tmp_path / "tone.wav")
     subprocess.run([ff, "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", "-ar", "8000", wav], check=True)
-    amr = V.wav_to_amr(wav)
+    amr = V.wav_to_amr(wav, bitrate="7.4k")
     fts = [ft for ft, _ in V.amr_frames(amr)]
     assert 50 <= len(fts) <= 52 and set(fts) == {4}          # 1 s of 20 ms frames at 7.4 kbit/s (+encoder padding)
     assert len(list(V.media_packets(amr, UID))) == (len(fts) + 4) // 5
@@ -168,3 +168,56 @@ def test_talk_tail_padding(monkeypatch):
     srv.close()
     fts = [ft for ft, _ in V.amr_frames(b"".join(media))]
     assert res["packets"] == 2 + 6 and fts[:10] == [4] * 10 and set(fts[10:]) == {15} and len(fts[10:]) == 30
+
+
+# ---------------------------------------------------------------- maintainer additions (group list, defaults)
+
+
+def test_parse_group_list_and_invitations():
+    g1 = V.pb_encode([(1, GID), (2, "gb training"), (4, 98729)])
+    g2 = V.pb_encode([(1, 2222222222222222222), (2, "test group"), (4, 4242)])
+    ack = V.pb_encode([(1, [("msg", [(1, GID), (2, "gb training"), (4, 98729)]),
+                            ("msg", [(1, 2222222222222222222), (2, "test group"), (4, 4242)])])])
+    assert g1 and g2
+    assert V.parse_group_list(ack) == [{"gid": GID, "name": "gb training", "creator": 98729},
+                                       {"gid": 2222222222222222222, "name": "test group", "creator": 4242}]
+    assert V.parse_group_list(b"") == []
+    inv = V.pb_encode([(1, [("msg", [(1, 5), (3, "a@x"), (4, "b@x"), (5, GID), (6, "join us"), (7, 1)])])])
+    assert V.parse_invitations(inv)[0]["gid"] == GID and V.parse_invitations(inv)[0]["msg"] == "join us"
+    assert V.parse_invitations(b"") == []
+
+
+def test_query_groups_sends_native_request(monkeypatch):
+    sent = []
+    s = V.VoiceSession("<numeric-account>")
+    monkeypatch.setattr(s, "send_tcp", lambda name, body=b"": sent.append((name, body)))
+    ack = V.pb_encode([(1, [("msg", [(1, GID), (2, "g")])])])
+    monkeypatch.setattr(s, "_await_tcp", lambda want, wait=None: ack if want == "et.rr.QueryGroupAck" else b"")
+    assert s.query_groups() == [{"gid": GID, "name": "g", "creator": None}]
+    assert s.query_invitations() == []
+    assert sent == [("et.rr.QueryGroup", b""), ("et.rr.QueryGroupInvition", b"")]
+
+
+def test_default_tx_bitrate_is_12k2():
+    assert V.DEFAULT_BITRATE == "12.2k"
+    import inspect
+    assert inspect.signature(V.wav_to_amr).parameters["bitrate"].default == "12.2k"
+    assert inspect.signature(V.VoiceSession.talk_file).parameters["bitrate"].default == "12.2k"
+    assert "length_scale" in inspect.signature(V.speak_to_amr).parameters
+    assert inspect.signature(V.speak_to_amr).parameters["length_scale"].default > 1.0
+
+
+def test_default_encode_is_mr122(tmp_path):
+    import shutil
+    import subprocess
+    import pytest
+    ff = V._ffmpeg()
+    if not shutil.which(ff) or b"libopencore_amrnb" not in subprocess.run(
+            [ff, "-hide_banner", "-encoders"], capture_output=True).stdout:
+        pytest.skip("ffmpeg AMR-NB encoder not available")
+    wav = str(tmp_path / "tone.wav")
+    subprocess.run([ff, "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", "-ar", "8000", wav], check=True)
+    fts = [ft for ft, _ in V.amr_frames(V.wav_to_amr(wav))]
+    assert set(fts) == {7}                                # MR122
+    fts = [ft for ft, _ in V.amr_frames(V.wav_to_amr(wav, filters=V.SPEECH_FILTERS))]
+    assert set(fts) == {7}

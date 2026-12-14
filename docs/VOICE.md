@@ -29,7 +29,7 @@ The checksum differs by direction. Client→server uses a **signed-char Adler-32
 A 12-byte RFC 3550 header with V=2, no marker, and **SSRC = sender uid**.
 
 * **PT 100**: control frame. seq=0, ts=0. Server SSRC 0xc2e00897.
-* **PT 101**: AMR-NB. The payload is **5 storage-format frames** (TOC byte + speech bits), 100 ms per packet, seq +1, ts +800. DTX NO_DATA frames are 1 byte each. The phone app sends 7.4 kbit/s (FT4). The POC-2 radio sends 10.2 kbit/s (FT6).
+* **PT 101**: AMR-NB. The payload is **5 storage-format frames** (TOC byte + speech bits), 100 ms per packet, seq +1, ts +800. DTX NO_DATA frames are 1 byte each. The phone app sends 7.4 kbit/s (FT4); the SDK defaults to 12.2 kbit/s (FT7), which the server relays fine and which was clearer for speech-to-text listeners. The POC-2 radio sends 10.2 kbit/s (FT6).
 * What arrives on the wire for one transmission is **byte-identical to the history file** `{soundRecord}/audio/file/{path}` for that speech. Checked for both captured transmissions: 2009 bytes (TX) and 5358 bytes (RX), equal to `SpeechInfo.media_bytes`.
 
 ## Messages and field numbers (verified)
@@ -49,6 +49,8 @@ The DWARF struct order ⇒ sequential numbering guess was **correct for every me
 | et.aud.Release | UDP | 1 sid, 2 gid, 3 uid |
 | et.aud.MemberGetMic | UDP | 1 gid, 3 uid, 4 sid, 5 payload, 7 name |
 | et.aud.MemberLostMic | UDP | 1 gid, 2 uid, 3 sid, 4 payload, 5 speech_info{1 elapsed_ms, 2 pkg_count, 3 media_bytes}, 7 name |
+
+`VoiceSession.query_groups()` sends `et.rr.QueryGroup` with an **empty body** after login and gets `QueryGroupAck{groups[]}` (the list of groups the account belongs to; verified live). `query_invitations()` does the same with `et.rr.QueryGroupInvition`.
 
 The app also sends `et.rr.QueryGroup/QueryListenGroup/QueryContacts/QueryUserNotes/QueryMembers/QueryUserGroups/QueryDeviceMembers/QueryUserStatus` (body = uid or gid), and `et.rr.Deliver` carrying `terminal.lbs.et.lbs.Report` location reports.
 

@@ -25,15 +25,20 @@ def md5_upper(s):
 class Client(object):
     """POClink REST client.
 
+    Identifiers: REST password login (account=) takes the login E-MAIL address; the numeric account number (returned as
+    Client.account after login) is what the native voice protocol uses (VoiceSession(account=...)).
+    timeout/connect_timeout apply to every request, including host discovery and login.
+
     Sub-APIs: auth, terminal, groups, gps, messages, records, sos, fence, upgrade.
     """
 
-    def __init__(self, account=None, password=None, agent_host=AGENT_HOST, timeout=20,
+    def __init__(self, account=None, password=None, agent_host=AGENT_HOST, timeout=20, connect_timeout=10,
                  token_cache=None, session=None, password_is_hashed=False):
         self.account = account
         self._pw_hash = (password if password_is_hashed else md5_upper(password)) if password else None
         self.agent_host = agent_host.rstrip("/")
         self.timeout = timeout
+        self.connect_timeout = connect_timeout
         self.hosts = {}
         self.token = None
         self.token_expires_at = 0.0
@@ -56,11 +61,18 @@ class Client(object):
     def from_env(cls, **kw):
         acct = os.environ.get("POCLINK_USER")
         pw = os.environ.get("POCLINK_PASS")
-        if not acct or not pw:
-            raise AuthError("set POCLINK_USER and POCLINK_PASS")
+        missing = [n for n, v in (("POCLINK_USER", acct), ("POCLINK_PASS", pw)) if not v]
+        if missing:
+            raise AuthError("missing environment variable(s): %s. POCLINK_USER is the account's login e-mail address "
+                            "(REST password login does not accept the numeric account number); POCLINK_PASS is its "
+                            "password." % ", ".join(missing))
         kw.setdefault("token_cache", os.environ.get("POCLINK_TOKEN_CACHE") or os.path.expanduser("~/.cache/poclink/session.json"))
         kw.setdefault("agent_host", os.environ.get("POCLINK_AGENT", AGENT_HOST))
         return cls(acct, pw, **kw)
+
+    def _timeout(self):
+        """(connect, read) timeout tuple for every HTTP call (discovery, login and API calls alike)."""
+        return (min(self.connect_timeout, self.timeout), self.timeout)
 
     def __repr__(self):  # never leak token
         return "<poclink.Client account=%r hosts=%s logged_in=%s>" % (self.account, sorted(self.hosts), bool(self.token))
@@ -178,11 +190,11 @@ class Client(object):
         url = self.url(host, path)
         headers = {"token": self.token} if (self.token and auth) else {}
         if method == "GET":
-            r = self.http.get(url, params=params, headers=headers, timeout=self.timeout)
+            r = self.http.get(url, params=params, headers=headers, timeout=self._timeout())
         elif json is not None:
-            r = self.http.post(url, json=json, headers=headers, timeout=self.timeout)
+            r = self.http.post(url, json=json, headers=headers, timeout=self._timeout())
         else:
-            r = self.http.post(url, data=form if form is not None else {}, files=files, headers=headers, timeout=self.timeout)
+            r = self.http.post(url, data=form if form is not None else {}, files=files, headers=headers, timeout=self._timeout())
         try:
             body = r.json()
         except ValueError:

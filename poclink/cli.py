@@ -1,4 +1,4 @@
-"""poclink CLI: poclink login|devices|history GID|listen GID|send UID GID TEXT|download GID [N] [DIR]"""
+"""poclink CLI: poclink login|devices|history GID|listen GID|send UID GID TEXT|download GID [N] [DIR]|bot GID [--offer] [--seconds N]"""
 import json
 import os
 import sys
@@ -29,6 +29,14 @@ def main(argv=None):
             sys.stdout.flush()
     elif cmd == "send":
         _p(c.messages.send_text(int(argv[0]), int(argv[1]), argv[2]))
+    elif cmd == "bot":
+        from .bots import BotLink
+        link = BotLink(c, int(argv[0]), c.me()["User_ID"])
+        if "--offer" in argv:
+            link.offer()
+        link.on("*", lambda env, l: _p(env))
+        secs = float(argv[argv.index("--seconds") + 1]) if "--seconds" in argv else None
+        link.run(duration=secs)
     elif cmd == "download":
         gid, n = int(argv[0]), int(argv[1]) if len(argv) > 1 else 1
         d = argv[2] if len(argv) > 2 else "."
